@@ -1,71 +1,71 @@
-# Blueprint Produk & PRD: Zero-YAML Auto-Discovery Service Catalog & Live Dependency Graph
+# Product Blueprint & PRD: Zero-YAML Auto-Discovery Service Catalog & Live Dependency Graph
 
 > [!NOTE]
-> Dokumen ini disusun dari hasil wawancara `/grill-me` (4 putaran) sebagai kesepakatan desain awal sebelum penulisan kode. Nama produk masih menggunakan placeholder (**GraphDock** — bisa diganti kapan saja).
+> This blueprint captures the locked product design for **GraphDock** (`abdul-zailani/graphdock`, Apache 2.0). Milestone 0 (Go CLI spike, static analyzers, fixtures, CI) is complete — track live execution progress in [docs/STATUS.md](./STATUS.md) and architecture decisions in [docs/DECISIONS.md](./DECISIONS.md).
 
 ---
 
-## 1. Latar Belakang & Celah Backstage.io
+## 1. Background & Backstage.io Gaps
 
-Backstage.io adalah *framework* open-source yang kuat, tetapi bukan produk siap pakai. Untuk tim mid-market (50–300 developer), ada empat celah utama yang paling sering dikeluhkan dan dicari solusinya:
+Backstage.io is a strong open-source *framework*, not a turnkey product. For mid-market engineering teams (50–300 developers), four gaps consistently drive complaints and search demand:
 
-| Celah di Backstage.io | Dampak Nyata di Tim Mid-Market | Solusi Produk Kita |
+| Backstage.io Gap | Real Impact on Mid-Market Teams | GraphDock Approach |
 | :--- | :--- | :--- |
-| **Framework DIY dengan TCO tinggi** | Butuh tim TypeScript/React khusus (2–3+ engineer) untuk setup, plugin, dan menghadapi *breaking changes* upgrade. | **Produk standalone siap pakai** (single Go binary untuk self-host / Cloud SaaS 5 menit jalan). |
-| **YAML manual (`catalog-info.yaml`) cepat basi** | Dependency graph dan metadata *stale* karena developer tidak sempat merawat file YAML manual. Model data & `dependsOn` kaku. | **Auto-discovery zero-YAML** dengan typed edges, confidence score, dan bukti sumber (*evidence*). |
-| **Kurang kuat di Day-2 / dampak perubahan** | Bagus untuk Day-0 (membuat repo baru), lemah untuk menjawab *"kalau saya ubah API/DB ini, siapa yang kena?"* sebelum rilis. | **PR Blast-Radius Check** langsung di GitHub PR dengan pemilik tim terdampak & link ke graph. |
-| **Belum AI-agent / MCP-native sejak awal** | AI coding agent (Claude Code, Cursor, dll.) tidak otomatis tahu topologi service, kontrak, dan ownership organisasi. | **Read-only MCP server** bawaan sejak MVP agar AI agent dapat meng-query graph secara aman. |
+| **DIY framework with high TCO** | Demands a dedicated TypeScript/React team (2–3+ engineers) for setup, plugins, and breaking upgrades. | **Standalone turnkey product** (single Go binary for self-hosting / 5-minute Cloud SaaS onboarding). |
+| **Manual YAML (`catalog-info.yaml`) goes stale** | Dependency graphs and metadata rot because developers do not maintain manual YAML files. Fixed data model & `dependsOn` relation. | **Zero-YAML auto-discovery** with typed edges, confidence scores, and file/line *evidence*. |
+| **Weak Day-2 / change-impact workflows** | Strong on Day-0 (scaffolding new repos), weak at answering *"if I change this API/DB, who breaks?"* before release. | **PR Blast-Radius Check** directly inside GitHub PRs with impacted owning teams and a graph deep link. |
+| **Not AI-agent / MCP-native from day one** | AI coding agents (Claude Code, Cursor, etc.) lack automatic visibility into service topology, contracts, and ownership. | **Built-in read-only MCP server** from MVP so AI agents can query the graph safely. |
 
 ---
 
-## 2. Posisi Pasar & Diferensiasi
+## 2. Market Positioning & Differentiation
 
-| Pemain | Fokus Utama | Kelemahan / Celah untuk Target Kita |
+| Player | Primary Focus | Limitation / Gap for Our Target |
 | :--- | :--- | :--- |
-| **Backstage.io** | Framework IDP open-source | TCO maintenance tinggi, YAML manual, model relasi kaku. |
-| **Roadie / Spotify Portal** | Managed Backstage | Menghilangkan beban infra, tetapi masih mewarisi batasan YAML & plugin Backstage. |
-| **Port / Cortex / OpsLevel** | Commercial enterprise IDP | Harga enterprise & sering membutuhkan sales call / kontrak tahunan besar. |
-| **Riftmap / static mappers** | Parsed dependency graph | Umumnya tidak menggabungkan PR blast-radius workflow, ekspor Backstage, & MCP server dalam satu paket open-core PLG. |
-| **Produk Kita (GraphDock)** | **Auto-discovery + Blast-Radius + MCP** | **Zero-YAML, setup 5 menit, harga flat transparan, privacy-first runner, open-core Apache 2.0.** |
+| **Backstage.io** | Open-source IDP framework | High maintenance TCO, manual YAML, rigid relation model. |
+| **Roadie / Spotify Portal** | Managed Backstage | Removes infra burden but inherits Backstage's YAML and plugin limitations. |
+| **Port / Cortex / OpsLevel** | Commercial enterprise IDPs | Enterprise pricing, often requiring sales calls and large annual contracts. |
+| **Riftmap / static mappers** | Parsed dependency graphs | Typically omit PR blast-radius workflows, Backstage export, and MCP in one PLG open-core package. |
+| **GraphDock** | **Auto-discovery + Blast-Radius + MCP** | **Zero-YAML, 5-minute setup, flat transparent pricing, privacy-first runner, Apache 2.0 open-core.** |
 
-**Target Segmen Utama:** Perusahaan tech mid-market global (**50–300 developer**) yang sudah punya 20–200+ service/repo, merasa Backstage terlalu mahal dirawat, tetapi keberatan dengan harga enterprise Port/Cortex.
+**Primary Target Segment:** Global mid-market technology companies (**50–300 developers**) operating 20–200+ services/repos that find Backstage too expensive to maintain yet balk at enterprise Port/Cortex pricing.
 
 ---
 
-## 3. Ringkasan Keputusan Desain (`/grill-me`)
+## 3. Locked Design Decisions
 
-| Dimensi | Keputusan Terkunci |
+| Dimension | Decision |
 | :--- | :--- |
-| **Wedge Utama** | Auto-discovery catalog + live dependency graph tanpa YAML manual |
-| **Posisi Ekosistem** | Standalone lightweight IDP (pengganti Backstage tanpa DIY) |
-| **Target Pasar** | Mid-market global (50–300 dev) |
-| **Kapasitas Tim & Model** | 1–2 orang, Open-core + Managed Cloud SaaS |
-| **Strategi Ingestion** | Hybrid bertahap: MVP Git/IaC static scan (zero-agent) → v2 layer K8s/Cloud/OTel runtime |
-| **Killer Use Case** | Blast-radius & PR impact check (*"kalau ubah API/DB ini, service & tim mana yang kena?"*) |
-| **Cakupan Stack MVP** | GitHub + TS/JS, Go, Python + Docker Compose/K8s manifests + Terraform + OpenAPI/gRPC |
-| **Kontrol Data & Migrasi** | Auto-discover default + override ringan di UI + ekspor opsional ke `catalog-info.yaml` |
-| **Noise Control** | Confidence score + bukti sumber (*evidence*) + toggle *"verified only"* |
-| **Perilaku PR Bot** | Default informational comment (dampak + owner + link graph); opsi auto-request review & blocking check |
-| **Privasi Kode** | CLI/runner di jaringan user (kirim metadata graph saja) + opsi GitHub App untuk Cloud SaaS |
-| **Lisensi Open-Source** | Apache 2.0 untuk scanner/core; fitur kolaborasi/SSO/PR bot di proprietary/cloud |
-| **AI / MCP di MVP** | Ya — read-only MCP server sejak MVP |
+| **Core Wedge** | Auto-discovery catalog + live dependency graph without manual YAML |
+| **Ecosystem Position** | Lightweight standalone IDP (replacing Backstage without DIY) |
+| **Target Market** | Global mid-market (50–300 developers) |
+| **Team & Business Model** | 1–2 person team, Open-core + Managed Cloud SaaS |
+| **Ingestion Strategy** | Phased hybrid: MVP Git/IaC static scan (zero-agent) → v2 K8s/Cloud/OTel runtime layer |
+| **Killer Use Case** | Blast-radius & PR impact check (*"if I change this API/DB, which services and teams break?"*) |
+| **MVP Stack Coverage** | GitHub + TS/JS, Go, Python + Docker Compose / K8s manifests + Terraform + OpenAPI / gRPC |
+| **Data Control & Interop** | Auto-discover by default + lightweight non-destructive overrides + optional `catalog-info.yaml` export |
+| **Noise Control** | Confidence score + source *evidence* + *"verified only"* toggle |
+| **PR Bot Behavior** | Default sticky informational comment (impact + owner + graph link); optional auto-review & blocking check |
+| **Code Privacy** | Local/CI CLI runner emitting metadata only + optional GitHub App for Cloud SaaS |
+| **Open-Source License** | Apache 2.0 for core/scanner; team/Cloud features (SSO, managed PR bot, drift alerts, hosted MCP) proprietary |
+| **AI / MCP in MVP** | Yes — read-only MCP server included in MVP |
 | **Tech Stack** | Go (scanner & API backend) + PostgreSQL + React/Next.js (Web UI) |
-| **Skema Harga** | PLG transparan: OSS gratis + Cloud Free tier (10–15 service) + flat team pricing ($99–$299/bln/org) |
+| **Pricing Model** | Transparent PLG: free OSS + Cloud Free tier (10–15 services) + flat team pricing ($99–$299/mo/org) |
 
 ---
 
-## 4. Arsitektur Sistem
+## 4. System Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Sources["Sumber Data (MVP)"]
+    subgraph Sources["Data Sources (MVP)"]
         GH["GitHub Repos\n(TS/JS, Go, Python)"]
         IAC["Infra & Contracts\n(Docker, K8s, TF, OpenAPI, gRPC)"]
     end
 
     subgraph Ingest["Ingestion Layer (Apache 2.0)"]
-        CLI["Local / CI Runner\n(Go Single Binary)\nKirim Metadata Saja"]
-        APP["GitHub App\n(Opsi Cloud SaaS)"]
+        CLI["Local / CI Runner\n(Go Single Binary)\nMetadata Only"]
+        APP["GitHub App\n(Cloud SaaS Option)"]
     end
 
     subgraph Core["Backend Core (Go)"]
@@ -78,9 +78,9 @@ flowchart LR
 
     DB[("PostgreSQL\nEntities, Typed Edges,\nOverrides, Snapshots")]
 
-    subgraph Clients["Antarmuka"]
+    subgraph Clients["Interfaces"]
         UI["Web UI\n(Next.js / React)"]
-        AI["AI Coding Agents\n(Claude, Cursor, dll.)"]
+        AI["AI Coding Agents\n(Claude, Cursor, etc.)"]
         PR["GitHub PR Comments\n& Checks"]
     end
 
@@ -99,133 +99,137 @@ flowchart LR
     BOT --> PR
 ```
 
-### Prinsip Arsitektur Kunci
-- **Zero-YAML First:** User tidak perlu menulis `catalog-info.yaml` agar graph muncul. Nilai awal tercapai dalam <5 menit dari satu perintah CLI atau instalasi GitHub App.
-- **Privacy-by-Default:** Runner Go mem-parsing AST/manifest di CI/jaringan pelanggan dan hanya mengunggah JSON metadata topologi (nama service, tipe, owner dari `CODEOWNERS`, endpoint, referensi dependency, nomor baris/file bukti) — *source code* tidak pernah dikirim keluar.
-- **Single-Binary Self-Hosting:** Scanner & backend Go + PostgreSQL standar (menggunakan `WITH RECURSIVE` CTE untuk traversal *blast-radius* upstream/downstream). Tidak memerlukan Neo4j di MVP sehingga biaya operasional tetap sangat rendah.
-- **Kompatibilitas Backstage:** Fitur ekspor opsional menghasilkan `catalog-info.yaml` agar tim yang masih mengevaluasi Backstage tetap nyaman mencoba.
+### Key Architectural Principles
+- **Zero-YAML First:** Users never need to write `catalog-info.yaml` to get a graph. First value lands in <5 minutes via a single CLI command or GitHub App install.
+- **Privacy by Default:** The Go runner parses manifests/code inside CI or the customer's network and emits topology metadata JSON only (service names, kinds, `CODEOWNERS` owners, endpoints, dependency references, file/line evidence, redacted snippets) — full source code never leaves the network.
+- **Single-Binary Self-Hosting:** Go scanner/backend + standard PostgreSQL (`WITH RECURSIVE` CTEs for upstream/downstream traversal). No separate graph database (e.g., Neo4j) required in MVP, keeping ops cost low.
+- **Backstage Compatibility:** One-way `catalog-info.yaml` export lets teams evaluating Backstage adopt GraphDock with zero lock-in.
 
 ---
 
-## 5. Model Data Inti (Typed Graph dengan Confidence)
+## 5. Core Data Model (Typed Graph with Confidence)
 
-Berbeda dari Backstage yang mengunci relasi ke `dependsOn`, model data kita menggunakan **typed edges** dengan tingkat kepastian (*confidence*) dan bukti sumber (*evidence*):
+Unlike Backstage's rigid `dependsOn` relation, GraphDock models **typed edges** with numeric confidence and verifiable evidence:
 
 ```text
 Entity
 ├── id, org_id, kind (service | library | api | database | queue | cloud_resource | team | external_api)
 ├── name, repo_url, path, runtime_lang (ts | go | python | ...)
-├── owner_team (dari CODEOWNERS / override)
-├── metadata (jsonb: versi runtime, framework, tags, annotations)
+├── owner_team (from CODEOWNERS / override)
+├── metadata (jsonb: runtime version, framework, tags, annotations)
 └── source_state (discovered | overridden | archived)
 
 Edge
 ├── id, org_id, from_entity_id, to_entity_id
-├── relation_type (calls_http | calls_grpc | reads_db | writes_db | publishes_topic | consumes_topic | provisions_infra | depends_package)
+├── relation_type (calls_http | calls_grpc | reads_db | writes_db | publishes_topic | consumes_topic | provisions_infra | depends_package | exposes_api | depends_on)
 ├── confidence (0.0 – 1.0)
-│   ├── 0.95–1.00 : Kontrak eksplisit / IaC (OpenAPI ref, proto/gRPC, Terraform output/ref, Docker Compose depends_on, K8s Service ref)
-│   ├── 0.70–0.85 : AST client call / SDK / ORM terstruktur (fetch/axios/gRPC stub, DSN config)
-│   └── 0.40–0.65 : Heuristik env var / URL string (*_SERVICE_URL, *_API_BASE)
-├── evidence (file_path, line_range, snippet_hash, analyzer_name, last_seen_at)
-├── is_verified (bool — true jika dikonfirmasi manusia atau berasal dari kontrak eksplisit)
+│   ├── 0.90–1.00 : Explicit contracts / IaC (OpenAPI ref, proto/gRPC, Terraform resources, Docker Compose depends_on, K8s manifests)
+│   ├── 0.70–0.89 : Structured AST/SDK client calls, direct internal HTTP URLs, DB/queue DSN env vars
+│   └── 0.40–0.69 : Heuristic env-var / URL strings (*_SERVICE_URL, *_API_BASE)
+├── evidence (file_path, line_start, line_end, redacted_snippet, analyzer_name)
+├── is_verified (bool — true if confidence >= 0.90 or human-pinned)
 └── override_action (none | pinned | suppressed)
 ```
 
 > [!IMPORTANT]
-> **Aturan Emas Anti-Stale:** Override manusia disimpan di tabel terpisah (`entity_overrides` / `edge_overrides`) dan di-*merge* saat query. Scan otomatis berikutnya **tidak pernah menghapus** koreksi manual, dan juga **tidak mengunci** fakta baru yang ditemukan di repo.
+> **Anti-Stale Golden Rule:** Human overrides live in dedicated tables (`entity_overrides` / `edge_overrides`) and are merged at build/read time. Subsequent automated scans **never wipe** manual corrections and **never block** newly discovered facts.
 
 ---
 
-## 6. Cakupan MVP (In-Scope vs Out-of-Scope)
+## 6. MVP Scope (In-Scope vs Out-of-Scope)
 
-### ✅ In-Scope MVP (Target Rilis Awal)
+### In-Scope MVP
 1. **Go CLI Scanner (`graphdock scan`)**:
-   - Deteksi service boundary (monorepo & polyrepo) dari `package.json`, `go.mod`, `pyproject.toml`, `Dockerfile`.
-   - Ownership otomatis dari `CODEOWNERS` (plus fallback git blame/top contributors opsional).
+   - Monorepo & polyrepo service boundary detection (`package.json`, `go.mod`, `pyproject.toml`, `Dockerfile`).
+   - Automatic ownership from `CODEOWNERS` (plus optional git blame/top-contributor fallback later).
    - Static analyzers:
-     - **Kontrak & Infra:** OpenAPI/Swagger, `.proto` (gRPC), `docker-compose.yml`, Kubernetes YAML manifests (Deployment/Service/Ingress/ConfigMap env refs), Terraform (`.tf` resources & outputs).
-     - **Bahasa (3 bahasa utama):** TypeScript/JS, Go, Python (HTTP/gRPC clients, env var refs, DB/queue connection patterns).
-   - Output JSON terstruktur + push ke server + flag `--export-backstage` (`catalog-info.yaml`).
-2. **Web UI Minimal & Cepat (Next.js/React)**:
-   - Service Catalog table dengan filter (team, runtime, orphan/no-owner, risk/fan-in).
+     - **Contracts & Infra:** OpenAPI/Swagger, `.proto` (gRPC), `docker-compose.yml`, Kubernetes YAML manifests (`Deployment`/`StatefulSet`/`ConfigMap`), Terraform (`.tf` resources).
+     - **Languages:** TypeScript/JS, Go, Python (HTTP/gRPC calls, env var refs, DB/queue patterns).
+   - Structured JSON output + server push + `--export-backstage` (`catalog-info.yaml`).
+2. **Minimal, Fast Web UI (Next.js / React)**:
+   - Service Catalog table with filters (team, runtime, orphan/no-owner, fan-in/fan-out).
    - Interactive Dependency Graph (upstream & downstream blast-radius explorer).
-   - Toggle **"Verified Only"** & slider ambang *confidence*.
-   - Drawer bukti (*evidence*) saat mengklik edge + aksi *Confirm / Suppress / Override Owner*.
-   - Query pencarian lintas-service (mis. *"service Python tanpa owner yang memanggil `payments-api`"*).
+   - **"Verified Only"** toggle and *confidence* threshold slider.
+   - Evidence drawer on edge click + *Confirm / Suppress / Override Owner* actions.
+   - Cross-service search (e.g., *"unowned Python services calling `payments-service`"*).
 3. **Read-Only MCP Server**:
-   - Endpoints/tools standar untuk Claude Code, Cursor, dll.:
-     - `search_services(query, team, runtime)`
-     - `get_service_context(service_id)` (owner, repo, APIs, resources)
-     - `get_blast_radius(service_id, direction, min_confidence, max_depth)`
-     - `list_orphans()`
+   - Standard tools for Claude Code, Cursor, and compatible clients:
+     - `search_services(query, team?, runtime?, limit?)`
+     - `get_service_context(service_id)` (owner, repo, APIs, resources, direct deps)
+     - `get_blast_radius(service_id, direction, min_confidence, verified_only, max_depth)`
+     - `list_orphans(limit?)`
 4. **Cloud Wedge — PR Blast-Radius Bot (GitHub App)**:
-   - Saat PR dibuka/diperbarui, bandingkan diff terhadap file/kontrak/service terdampak.
-   - Posting **informational comment** berisi: daftar service downstream terdampak, tim pemilik, confidence badge, dan deep-link ke visualisasi graph.
-   - Pengaturan per-repo opsional: auto-request review ke CODEOWNER terdampak atau jadikan blocking CI check.
+   - Compare PR diffs against impacted files, contracts, and downstream services.
+   - Post/update a single sticky **informational comment** (`<!-- graphdock-blast-radius -->`) with impacted services, owning teams, confidence badges, unowned-service warnings, and graph deep link.
+   - Optional per-repo settings: auto-request review from impacted `CODEOWNERS` or blocking CI check.
 
-### ❌ Out-of-Scope MVP (Tunda ke v2+)
-- Runtime discovery (Kubernetes live cluster agent, AWS/GCP API polling, OpenTelemetry/eBPF tracing).
-- GitLab / Bitbucket / Azure DevOps integration (tambahkan setelah GitHub matang).
-- Self-service scaffolding / Day-0 template generator (bukan wedge utama).
-- TechDocs full portal / Slack incident automation / FinOps cost-per-service.
-- Custom RBAC matrix kompleks & multi-region enterprise deployment.
-- Bahasa tambahan (Java/Kotlin, Rust, Ruby, PHP, .NET).
+### Out-of-Scope MVP (Deferred to v2+)
+- Runtime discovery (live Kubernetes cluster agent, AWS/GCP API polling, OpenTelemetry/eBPF tracing).
+- GitLab / Bitbucket / Azure DevOps integrations (after GitHub matures).
+- Day-0 self-service scaffolding / template generators.
+- Full TechDocs portal, Slack incident automation, and FinOps cost-per-service.
+- Complex custom RBAC matrices and multi-region enterprise deployment.
+- Additional languages (Java/Kotlin, Rust, Ruby, PHP, .NET).
 
 ---
 
-## 7. Open-Core Split & Strategi Harga (PLG)
+## 7. Open-Core Split & Pricing Strategy (PLG)
 
-| Fitur | OSS (Apache 2.0) | Cloud Free (PLG) | Cloud Team ($99–$299/bln/org) |
+| Feature | OSS (Apache 2.0) | Cloud Free (PLG) | Cloud Team ($99–$299/mo/org) |
 | :--- | :---: | :---: | :---: |
-| Go CLI Scanner + Static Analyzers | ✅ | ✅ | ✅ |
-| Export `catalog-info.yaml` | ✅ | ✅ | ✅ |
-| Web UI Catalog & Interactive Graph | ✅ (self-host) | ✅ (s.d. 10–15 service) | ✅ (unlimited / tiered) |
-| Confidence Score & Evidence Viewer | ✅ | ✅ | ✅ |
-| Read-Only MCP Server | ✅ (lokal/stdio) | ✅ | ✅ (hosted + API token scoped) |
-| Managed GitHub App (auto-sync) | — | ✅ | ✅ |
-| PR Blast-Radius Bot & Impact Diff | — | Basic (1–2 repo) | ✅ + Auto-review & Gate |
-| Drift Alerts & Historical Graph Snapshots | — | — | ✅ |
-| Team Workspaces, Audit Log, SSO (SAML/OIDC) | — | — | ✅ (tier atas / add-on) |
+| Go CLI Scanner + Static Analyzers | Included | Included | Included |
+| Export `catalog-info.yaml` | Included | Included | Included |
+| Web UI Catalog & Interactive Graph | Included (self-host) | Included (up to 10–15 services) | Included (unlimited / tiered) |
+| Confidence Score & Evidence Viewer | Included | Included | Included |
+| Read-Only MCP Server | Included (local/stdio) | Included | Included (hosted + scoped API tokens) |
+| Managed GitHub App (auto-sync) | — | Included | Included |
+| PR Blast-Radius Bot & Impact Diff | — | Basic (1–2 repos) | Included + Auto-review & Gate |
+| Drift Alerts & Historical Graph Snapshots | — | — | Included |
+| Team Workspaces, Audit Log, SSO (SAML/OIDC) | — | — | Included (upper tier / add-on) |
 
-**Catatan Strategi Harga:** Harga flat per organisasi tanpa *call sales* untuk menghindari friksi pengadaan (*procurement*) yang dialami mid-market saat mengevaluasi Port/Cortex.
+**Pricing Note:** Flat per-organization pricing with no mandatory sales calls avoids the procurement friction mid-market teams hit when evaluating Port or Cortex.
 
 ---
 
-## 8. Roadmap Eksekusi MVP (10 Minggu, 1–2 Orang)
+## 8. Execution Roadmap (10 Weeks, 1–2 Engineers)
 
 ```mermaid
 flowchart LR
-    M1["Minggu 1–2\nCore Schema &\nGo CLI Scanner (Infra)"]
-    M2["Minggu 3–4\nAST Analyzers\n(TS, Go, Python)"]
-    M3["Minggu 5–6\nBackend API, Postgres\nGraph & Override Merge"]
-    M4["Minggu 7–8\nWeb UI Catalog,\nGraph & Evidence Drawer"]
-    M5["Minggu 9\nRead-Only MCP Server\n& Backstage Export"]
-    M6["Minggu 10\nPR Blast-Radius Bot\n& Private Beta (5 Tim)"]
+    M1["Weeks 1–2\nCore Schema &\nGo CLI Scanner (Infra)"]
+    M2["Weeks 3–4\nAST Analyzers\n(TS, Go, Python)"]
+    M3["Weeks 5–6\nBackend API, Postgres\nGraph & Override Merge"]
+    M4["Weeks 7–8\nWeb UI Catalog,\nGraph & Evidence Drawer"]
+    M5["Week 9\nRead-Only MCP Server\n& Backstage Export"]
+    M6["Week 10\nPR Blast-Radius Bot\n& Private Beta (5 Teams)"]
 
     M1 --> M2 --> M3 --> M4 --> M5 --> M6
 ```
 
-### Target Validasi Sebelum Scaling
-- **Akurasi Graph:** ≥85% precision pada edge dengan `confidence >= 0.70` di 3–5 codebase nyata (open-source microservices demo + repo beta user).
-- **Time-to-Value:** User berhasil menjalankan `graphdock scan` dan melihat peta dependency interaktif pertama dalam **≤5 menit**.
-- **Sinyal Retensi / WTP:** Minimal 3 dari 5 tim beta aktif memakai komentar PR blast-radius atau MCP server setiap minggu.
+*(Live execution status and milestone checklists are maintained in [docs/STATUS.md](./STATUS.md).)*
+
+### Validation Targets Before Scaling
+- **Graph Accuracy:** >=85% precision on edges with `confidence >= 0.70` across 3–5 real codebases (open-source microservices demos + beta user repos).
+- **Time-to-Value:** Users run `graphdock scan` and view their first interactive dependency map in **<=5 minutes**.
+- **Retention / WTP Signal:** At least 3 of 5 beta teams actively use PR blast-radius comments or the MCP server weekly.
 
 ---
 
-## 9. Risiko Utama & Mitigasi
+## 9. Key Risks & Mitigations
 
-| Risiko | Dampak | Mitigasi |
+| Risk | Impact | Mitigation |
 | :--- | :--- | :--- |
-| **False-positive / noise di graph** | Developer langsung tidak percaya dan meninggalkan tool. | Pisahkan *confidence score*, wajib tampilkan *evidence* file/baris, default filter *high-confidence/verified*, dan sediakan tombol *Suppress*. |
-| **Scope creep (mencoba jadi Backstage penuh)** | Tim 1–2 orang kehabisan waktu sebelum produk tajam. | Kunci fokus pada 1 loop: **Scan → Graph Akurat → PR Blast-Radius / MCP**. Tunda scaffolder, TechDocs, dan runtime agent ke v2. |
-| **Friksi keamanan / enggan kasih akses repo** | Gagal di security review mid-market. | Jadikan **CLI runner lokal (metadata-only)** sebagai jalur utama yang aman; GitHub App Cloud ditawarkan sebagai opsi praktis. |
-| **Monopoli / persaingan OSS** | Kompetitor membungkus scanner jadi SaaS. | Core memakai Apache 2.0 untuk memacu adopsi cepat; monetisasi fokus pada workflow tim (PR bot, historical drift, hosted MCP, SSO/RBAC). |
-| **Akurasi monorepo vs polyrepo** | Batas service salah terdeteksi (1 monorepo dianggap 1 service). | Berikan deteksi workspace (`pnpm`/`nx`/`turborepo`/`go.work`/multi-Dockerfile) sejak Minggu 1 plus override batas service yang mudah. |
+| **False positives / noisy graphs** | Developers lose trust immediately and abandon the tool. | Separate *confidence scores*, require file/line *evidence*, default-filter high-confidence/verified edges, and offer *Suppress*. |
+| **Scope creep (rebuilding all of Backstage)** | A 1–2 person team burns out before the wedge is sharp. | Lock focus on one loop: **Scan → Accurate Graph → PR Blast-Radius / MCP**. Defer scaffolder, TechDocs, and runtime agents to v2. |
+| **Security friction / repo-access reluctance** | Stalls during mid-market security review. | Lead with the **local/CI metadata-only CLI runner**; offer the Cloud GitHub App as a convenience option. |
+| **OSS commoditization** | Competitors wrap the scanner as a SaaS. | Keep core Apache 2.0 to drive fast adoption; monetize team workflows (PR bot, drift history, hosted MCP, SSO/RBAC). |
+| **Monorepo vs polyrepo boundaries** | Entire monorepo misdetected as a single service. | Support workspace markers (`pnpm`/`nx`/`turborepo`/`go.work`/multi-Dockerfile) plus simple boundary overrides. |
 
 ---
 
-## 10. Langkah Validasi Berikutnya (Sebelum Coding Penuh)
+## 10. Validation Next Steps
 
-1. **Tentukan 3 repo microservices open-source besar** sebagai *golden benchmark* untuk menguji presisi static analyzer (TS/Go/Python + K8s/TF).
-2. **Validasi pesan nilai ke 5–10 engineering lead / staff engineer** tim 50–300 dev: tunjukkan mockup komentar PR Blast-Radius & tanya apakah mereka lebih dulu butuh **PR impact**, **orphan ownership**, atau **MCP context**.
-3. **Buat spike teknis 3–5 hari**: Go CLI scanner yang membaca 1 repo polyglot dan menghasilkan JSON `entities` + `edges` lengkap dengan `confidence` & `evidence`, lalu tampilkan di UI graph sederhana.
+*(Steps 3's technical spike is complete in `cmd/graphdock` and `examples/acme-shop`; see [docs/STATUS.md](./STATUS.md) for current progress.)*
+
+1. **Select 3 real open-source microservices repos** as a *golden benchmark* to measure static analyzer precision (TS/Go/Python + K8s/TF).
+2. **Validate messaging with 5–10 engineering leads / staff engineers** at 50–300 dev companies: show a PR blast-radius comment mockup and learn whether they prioritize **PR impact**, **orphan ownership**, or **MCP context**.
+3. **Iterate on Milestone 1–4** following the milestone checklists in [docs/STATUS.md](./STATUS.md).
