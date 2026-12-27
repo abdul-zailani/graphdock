@@ -1,0 +1,8 @@
+syntax = "proto3";
+package orders.v1;
+
+import "payments-service.proto";
+
+service OrdersService {
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+}

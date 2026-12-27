@@ -1,0 +1,6 @@
+syntax = "proto3";
+package payments.v1;
+
+service PaymentsService {
+  rpc Charge(ChargeRequest) returns (ChargeResponse);
+}

@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test with race detector
+        run: go test -race -v ./...
+
+      - name: Build CLI
+        run: go build -o bin/graphdock ./cmd/graphdock
+
+      - name: Smoke scan & secret-leak check
+        run: |
+          ./bin/graphdock scan --root ./examples/acme-shop --overrides ./examples/acme-shop/overrides.json --output /tmp/graph.json
+          if grep -qE "verysecret|supersecretpassword" /tmp/graph.json; then
+            echo "ERROR: secret leaked in graph JSON"
+            exit 1
+          fi
+          ./bin/graphdock pr-comment --graph /tmp/graph.json --target payments-service --min-confidence 0.70 | grep -q "graphdock-blast-radius"
+          ./bin/graphdock export-backstage --graph /tmp/graph.json --min-confidence 0.70 | grep -q "apiVersion: backstage.io/v1alpha1"

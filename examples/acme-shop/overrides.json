@@ -1,0 +1,19 @@
+{
+  "entities": [
+    {
+      "entity_id": "service:orders-service",
+      "metadata": {
+        "tier": "tier-1"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from_entity_id": "service:gateway-api",
+      "to_entity_id": "service:payments-service",
+      "relation_type": "calls_http",
+      "override_action": "pinned",
+      "note": "Confirmed by platform team during Q4 architecture review"
+    }
+  ]
+}

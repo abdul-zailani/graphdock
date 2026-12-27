@@ -1,0 +1,27 @@
+# Binaries & build outputs
+bin/
+dist/
+*.exe
+*.out
+*.test
+
+# Coverage & temp artifacts
+coverage.txt
+coverage.html
+*.log
+/tmp/
+
+# Env & local secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / Next.js (future Web UI)
+node_modules/
+.next/

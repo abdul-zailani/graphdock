@@ -1,0 +1,24 @@
+services:
+  orders-postgres:
+    image: postgres:16
+  gateway-redis:
+    image: redis:7
+  events-kafka:
+    image: bitnami/kafka:3.7
+  orders-service:
+    build: ./services/orders-service
+    depends_on:
+      - orders-postgres
+      - events-kafka
+      - payments-service
+  gateway-api:
+    build: ./services/gateway-api
+    depends_on:
+      - orders-service
+      - gateway-redis
+    environment:
+      PAYMENTS_URL: http://payments-service:8082
+  web-frontend:
+    build: ./services/web-frontend
+    depends_on:
+      - gateway-api

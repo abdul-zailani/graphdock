@@ -1,0 +1,10 @@
+{
+  "name": "gateway-api",
+  "private": true,
+  "dependencies": {
+    "fastify": "5.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.7.0"
+  }
+}

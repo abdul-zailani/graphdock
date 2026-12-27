@@ -1,0 +1,6 @@
+# Global default omitted on purpose for services/legacy-billing-job to test orphan detection.
+/services/web-frontend/ @team-frontend
+/services/gateway-api/ @team-platform
+/services/orders-service/ @team-commerce
+/services/payments-service/ @team-fintech
+/services/recommendations-worker/ @team-ml

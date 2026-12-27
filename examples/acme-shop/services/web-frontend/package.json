@@ -1,0 +1,11 @@
+{
+  "name": "web-frontend",
+  "private": true,
+  "dependencies": {
+    "next": "15.1.0",
+    "react": "19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "5.7.0"
+  }
+}
