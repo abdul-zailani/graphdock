@@ -34,6 +34,6 @@ Activate the matching workspace skill under `.agents/skills/` before implementin
 
 ## Language & Licensing
 
-- Write code, comments, commit messages, and `SKILL.md` files in **English**.
+- Write code, comments, commit messages, `SKILL.md` files, and **all repository `.md` documentation files** in **English** (conversations with maintainers may use any language).
 - Core scanner/engine code is **Apache 2.0** (`LICENSE`). Keep proprietary Cloud features (SSO/SAML, managed PR bot, drift alerts, hosted MCP) cleanly separated from the OSS core.
 - Track adapted third-party skills and licenses in [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
