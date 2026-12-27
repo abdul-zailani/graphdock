@@ -39,3 +39,7 @@ Work on feature branches (`feat/...`, `fix/...`, `docs/...`) per milestone and o
 
 - Infra/contract YAML analyzers use zero-dependency stdlib parsing. For full production AST fidelity across complex multi-line YAML anchors and dynamic code calls, swap in `gopkg.in/yaml.v3` and Tree-sitter analyzers.
 - Next milestones: PostgreSQL persistence (`WITH RECURSIVE` CTEs), read-only Go MCP server (`github.com/modelcontextprotocol/go-sdk`), Next.js/React interactive UI, and GitHub App PR Blast-Radius Bot.
+
+## Trademarks
+
+Backstage is a registered trademark of The Linux Foundation. GraphDock is an independent open-source project and is not affiliated with, sponsored by, or endorsed by The Linux Foundation or the Cloud Native Computing Foundation. All other product names and trademarks mentioned in documentation belong to their respective owners.
