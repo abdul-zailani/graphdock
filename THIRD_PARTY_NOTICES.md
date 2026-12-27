@@ -18,7 +18,7 @@ This repository includes workspace agent skills under `.agents/skills/` that wer
 - **Adapted skills:**
   - `.agents/skills/postgresql-best-practices/`
   - `.agents/skills/pg-graph/`
-- **Modifications:** Normalized YAML frontmatter, removed Azure-specific / HorizonDB / Neo4j migration sections and references (`azure-*`, `horizondb-*`, `neo4j-*`), retained vendor-neutral PostgreSQL and graph references, and added GraphDock MVC notes and attribution footers.
+- **Modifications:** Normalized YAML frontmatter, removed Azure-specific / HorizonDB / Neo4j migration sections and references (`azure-*`, `horizondb-*`, `neo4j-*`), retained vendor-neutral PostgreSQL and graph references, and added GraphDock MVP notes and attribution footers.
 
 ## 3. github/awesome-copilot
 - **Repository:** https://github.com/github/awesome-copilot
@@ -34,6 +34,12 @@ The following files are original to GraphDock (Apache License 2.0):
 - `.agents/skills/graphdock-analyzer/`
 - `.agents/skills/graphdock-blast-radius/`
 - `.agents/skills/session-handoff/`
+
+## Trademarks
+
+Backstage is a registered trademark of The Linux Foundation. GraphDock is an independent project and is not affiliated with, sponsored by, or endorsed by The Linux Foundation or the Cloud Native Computing Foundation (CNCF). Any references to Backstage or `apiVersion: backstage.io/v1alpha1` are solely for factual architectural comparison and one-way interoperability export (`graphdock export-backstage`).
+
+All other product, company, and project names mentioned in documentation (such as Port, Cortex, OpsLevel, Roadie, Riftmap, Spotify, GitHub, Claude, and Cursor) are trademarks or registered trademarks of their respective owners.
 
 ---
 

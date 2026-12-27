@@ -48,6 +48,7 @@
 - Static YAML analyzers currently use zero-dependency stdlib parsing (covers standard structures; complex anchors/multi-line maps need `yaml.v3` in Milestone 4).
 - Go module currently has zero external dependencies; Milestone 1 (`pgx`) and Milestone 2 (`modelcontextprotocol/go-sdk`) should justify each dependency in `docs/DECISIONS.md`.
 - Private/Cloud-only features (SSO/SAML, managed GitHub App PR bot, drift alerts, hosted MCP) must stay cleanly separated from the Apache 2.0 core.
+- **CI Blocker (External):** GitHub Actions jobs currently fail to start on `abdul-zailani` with `"The job was not started because your account is locked due to a billing issue."` Local checks (`go vet`, `go test -race`, `go build`, secret-leak smoke scan) pass 100%; resolve GitHub billing settings to re-enable remote CI.
 
 ## Session Verification Snapshot
 - Last verified: `2026-12-27`
